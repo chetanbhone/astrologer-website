@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AstroVidya – Personal Astrology Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Noto+Sans+Devanagari:wght@300;400;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --deep: #0A0615;
+    --indigo: #1A0F3C;
+    --violet: #2D1B69;
+    --accent: #FF6B35;
+    --text: #E8E0F5;
+    --muted: #9B8EC4;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── Stars background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 45%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 10%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 30%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(2px 2px at 80% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 20%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 80%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 85%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 75%, rgba(255,255,255,0.5) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Navbar ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(10,6,21,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+
+  .logo span { color: var(--text); }
+
+  nav .cta-nav {
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    color: #0A0615;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 10px 22px;
+    border-radius: 50px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  nav .cta-nav:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(201,168,76,0.5);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    overflow: hidden;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(45,27,105,0.8) 0%, rgba(10,6,21,0) 70%);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 0;
+  }
+
+  .hero-ring {
+    position: absolute;
+    width: 500px; height: 500px;
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spin 40s linear infinite;
+  }
+
+  .hero-ring-2 {
+    width: 650px; height: 650px;
+    animation: spin-rev 60s linear infinite;
+    border-color: rgba(201,168,76,0.08);
+  }
+
+  @keyframes spin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+  @keyframes spin-rev { to { transform: translate(-50%,-50%) rotate(-360deg); } }
+
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 22px;
+    animation: fadeUp 0.9s ease 0.1s both;
+  }
+
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 40px;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 16px 32px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 30px rgba(37,211,102,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(37,211,102,0.5);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 15px 32px;
+    border-radius: 50px;
+    border: 1.5px solid var(--gold);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(201,168,76,0.1);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Price Banner ── */
+  .price-banner {
+    position: relative;
+    background: linear-gradient(135deg, var(--violet), var(--indigo));
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .price-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 40px,
+      rgba(201,168,76,0.03) 40px,
+      rgba(201,168,76,0.03) 41px
+    );
+  }
+
+  .price-inner { position: relative; z-index: 1; }
+
+  .price-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    color: var(--gold-light);
+  }
+
+  .price-amount {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .price-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+
+  /* ── Sections ── */
+  section { position: relative; z-index: 1; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .section-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 56px;
+  }
+
+  /* ── Features ── */
+  .features {
+    padding: 90px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    backdrop-filter: blur(10px);
+  }
+
+  .feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(201,168,76,0.1);
+  }
+
+  .feature-icon {
+    font-size: 2.4rem;
+    margin-bottom: 18px;
+  }
+
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+    color: var(--gold-light);
+  }
+
+  .feature-card p {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  /* ── Demo Report Section ── */
+  .demo-section {
+    padding: 90px 24px;
+    background: linear-gradient(180deg, transparent, rgba(45,27,105,0.25), transparent);
+  }
+
+  .demo-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .demo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .demo-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--accent), var(--gold));
+  }
+
+  .demo-card .icon-big {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .demo-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 14px;
+    color: var(--gold-light);
+  }
+
+  .demo-card p {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+
+  .btn-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--gold), #E8B84B);
+    color: var(--deep);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 16px 36px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 28px rgba(201,168,76,0.35);
+  }
+
+  .btn-demo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(201,168,76,0.5);
+  }
+
+  /* ── Get Report CTA ── */
+  .get-report {
+    padding: 90px 24px;
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .cta-card {
+    background: linear-gradient(135deg, rgba(45,27,105,0.6), rgba(26,15,60,0.8));
+    border: 1px solid rgba(201,168,76,0.35);
+    border-radius: 28px;
+    padding: 56px 40px;
+    backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-card::after {
+    content: '✦';
+    position: absolute;
+    font-size: 12rem;
+    color: rgba(201,168,76,0.04);
+    top: -30px; right: -30px;
+    pointer-events: none;
+  }
+
+  .cta-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    margin-bottom: 14px;
+    color: var(--gold-light);
+  }
+
+  .cta-card p {
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+
+  .price-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    margin: 12px 0 28px;
+  }
+
+  .price-tag sup {
+    font-size: 1.4rem;
+    vertical-align: super;
+  }
+
+  .whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 18px 42px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 10px 35px rgba(37,211,102,0.35);
+    width: 100%;
+    justify-content: center;
+    max-width: 380px;
+  }
+
+  .whatsapp-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 50px rgba(37,211,102,0.55);
+  }
+
+  .whatsapp-btn svg {
+    width: 26px; height: 26px;
+    fill: white;
+  }
+
+  .trust-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* ── Reviews ── */
+  .reviews {
+    padding: 90px 24px;
+    background: linear-gradient(180deg, transparent, rgba(26,15,60,0.4), transparent);
+  }
+
+  .reviews-inner { max-width: 1100px; margin: 0 auto; }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+  }
+
+  .review-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 26px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s;
+  }
+
+  .review-card:hover { transform: translateY(-4px); }
+
+  .review-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    color: var(--deep);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .reviewer-name {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--text);
+  }
+
+  .reviewer-city {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .stars { color: var(--gold); font-size: 0.9rem; letter-spacing: 1px; margin-bottom: 10px; }
+
+  .review-text {
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: #BEB4D9;
+  }
+
+  .review-text.hindi {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.8;
+  }
+
+  .lang-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  .lang-en { background: rgba(201,168,76,0.1); color: var(--gold); }
+  .lang-hi { background: rgba(255,107,53,0.1); color: var(--accent); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  /* ── Floating WhatsApp button ── */
+  .float-wa {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    z-index: 200;
+    background: #25D366;
+    color: #fff;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 30px rgba(37,211,102,0.5);
+    cursor: pointer;
+    text-decoration: none;
+    animation: pulse-wa 2s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+
+  .float-wa:hover { transform: scale(1.12); }
+
+  @keyframes pulse-wa {
+    0%, 100% { box-shadow: 0 8px 30px rgba(37,211,102,0.5); }
+    50% { box-shadow: 0 8px 50px rgba(37,211,102,0.8); }
+  }
+
+  .float-wa svg { width: 30px; height: 30px; fill: white; }
+
+  /* ── Divider ── */
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 16px;
+  }
+
+  /* ── Responsive — Mobile First ── */
+
+  /* Tablet: ≤ 768px */
+  @media (max-width: 768px) {
+    nav {
+      padding: 14px 20px;
+    }
+    .logo { font-size: 1.35rem; }
+    nav .cta-nav {
+      font-size: 0.78rem;
+      padding: 8px 16px;
+    }
+
+    .hero {
+      padding: 100px 20px 70px;
+      min-height: auto;
+    }
+    .hero-ring  { width: 320px; height: 320px; }
+    .hero-ring-2 { width: 440px; height: 440px; }
+    .hero-glow  { width: 420px; height: 420px; }
+
+    .hero h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); }
+    .hero p   { font-size: 0.97rem; margin-bottom: 32px; }
+
+    .hero-btns {
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .btn-primary,
+    .btn-secondary {
+      width: 100%;
+      max-width: 340px;
+      justify-content: center;
+      font-size: 0.95rem;
+      padding: 15px 24px;
+    }
+
+    .price-text  { font-size: 1.1rem; }
+    .price-amount { font-size: 1.8rem; }
+    .price-sub   { font-size: 0.82rem; }
+
+    .features    { padding: 64px 18px; }
+    .features-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .feature-card { padding: 24px 18px; }
+    .feature-icon { font-size: 2rem; }
+    .feature-card h3 { font-size: 1.05rem; }
+
+    .demo-section { padding: 64px 18px; }
+    .demo-card    { padding: 36px 24px; }
+    .demo-card h3 { font-size: 1.45rem; }
+
+    .get-report { padding: 64px 18px; }
+    .cta-card   { padding: 40px 24px; }
+    .price-tag  { font-size: 2.4rem; }
+    .whatsapp-btn {
+      font-size: 1rem;
+      padding: 16px 28px;
+      max-width: 100%;
+    }
+
+    .reviews      { padding: 64px 18px; }
+    .reviews-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .section-title { font-size: clamp(1.5rem, 5.5vw, 2rem); }
+    .section-sub   { margin-bottom: 36px; font-size: 0.92rem; }
+
+    .float-wa { bottom: 18px; right: 18px; width: 54px; height: 54px; }
+    .float-wa svg { width: 26px; height: 26px; }
+  }
+
+  /* Small phone: ≤ 480px */
+  @media (max-width: 480px) {
+    nav { padding: 12px 16px; }
+    .logo { font-size: 1.2rem; }
+    nav .cta-nav { font-size: 0.73rem; padding: 7px 13px; }
+
+    .hero { padding: 88px 16px 60px; }
+    .hero-badge { font-size: 0.72rem; padding: 6px 14px; margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(1.65rem, 8vw, 2.2rem); line-height: 1.2; }
+    .hero p  { font-size: 0.92rem; }
+    .hero-ring  { width: 260px; height: 260px; }
+    .hero-ring-2 { width: 360px; height: 360px; }
+    .hero-glow  { width: 300px; height: 300px; }
+
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card  { padding: 22px 18px; }
+
+    .demo-card  { padding: 28px 18px; border-radius: 18px; }
+    .demo-card .icon-big { font-size: 3rem; }
+    .demo-card h3 { font-size: 1.3rem; }
+    .btn-demo { font-size: 0.93rem; padding: 14px 28px; width: 100%; justify-content: center; }
+
+    .cta-card  { padding: 32px 18px; border-radius: 20px; }
+    .cta-card h2 { font-size: 1.35rem; }
+    .price-tag   { font-size: 2.1rem; }
+    .whatsapp-btn { font-size: 0.95rem; padding: 15px 20px; }
+    .trust-line  { font-size: 0.75rem; flex-wrap: wrap; justify-content: center; }
+
+    .review-card { padding: 22px 18px; }
+
+    footer { padding: 32px 16px; font-size: 0.8rem; }
+    footer .footer-logo { font-size: 1.2rem; }
+
+    .float-wa { bottom: 14px; right: 14px; width: 50px; height: 50px; }
+    .float-wa svg { width: 24px; height: 24px; }
+
+    /* Sticky bottom CTA bar on mobile */
+    .mobile-sticky-bar {
+      display: flex !important;
+    }
+  }
+
+  /* Hide sticky bar on desktop */
+  .mobile-sticky-bar {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 300;
+    background: rgba(10,6,21,0.97);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 18px;
+    gap: 10px;
+    backdrop-filter: blur(16px);
+  }
+
+  .mobile-sticky-bar a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 13px 10px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .mobile-sticky-bar a:active { opacity: 0.8; }
+
+  .mobile-sticky-bar .msb-wa {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    color: #fff;
+    box-shadow: 0 4px 18px rgba(37,211,102,0.4);
+  }
+
+  .mobile-sticky-bar .msb-demo {
+    background: transparent;
+    color: var(--gold);
+    border: 1.5px solid var(--gold);
+  }
+
+  /* Extra padding at bottom on small screens so sticky bar doesn't overlap content */
+  @media (max-width: 480px) {
+    body { padding-bottom: 80px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="logo">Astro<span>Vidya</span> ✦</div>
+  <a class="cta-nav" href="#get-report">Get Report ₹599</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-ring"></div>
+  <div class="hero-ring hero-ring-2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⭐ Trusted by 10,000+ Indians</div>
+    <h1>
+      Unveil Your <span class="highlight">Cosmic Blueprint</span><br>with a Personal Astrology Report
+    </h1>
+    <p>Handcrafted Vedic astrology insights covering your career, love, health, finances & spiritual path — by expert Jyotishi pandits.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="#get-report">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.563 4.14 1.533 5.873L.065 23.89l6.19-1.442C7.875 23.423 9.9 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+        Get My Report on WhatsApp
+      </a>
+      <a class="btn-secondary" href="#demo-report">
+        📄 View Demo Report
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Price Banner -->
+<div class="price-banner">
+  <div class="price-inner">
+    <div class="price-text">Complete Kundali + Life Report</div>
+    <div class="price-amount">₹599 <span style="font-size:1.2rem;color:var(--muted);text-decoration:line-through;">₹1999</span></div>
+    <div class="price-sub">🔥 Limited Time Offer — 70% Off Today Only!</div>
+  </div>
+</div>
+
+<!-- Features -->
+<section class="features">
+  <div class="divider"></div>
+  <h2 class="section-title">What's Inside Your Report?</h2>
+  <p class="section-sub">A complete 20+ page personalized astrology analysis</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🪐</div>
+      <h3>Kundali & Birth Chart</h3>
+      <p>Detailed analysis of your Lagna, Rashi, Nakshatra and planetary positions at the time of birth.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💼</div>
+      <h3>Career & Finance</h3>
+      <p>Discover your strongest career paths, lucky years for business, and wealth-building opportunities.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">❤️</div>
+      <h3>Love & Relationships</h3>
+      <p>Find out about your ideal partner, marriage timing, and compatibility with your soulmate.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏥</div>
+      <h3>Health & Wellness</h3>
+      <p>Planetary health influences and remedies to maintain physical and mental well-being.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔮</div>
+      <h3>2024–2026 Predictions</h3>
+      <p>Year-by-year detailed forecast covering all major life areas for the coming years.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🙏</div>
+      <h3>Remedies & Mantras</h3>
+      <p>Personalized gemstone recommendations, puja suggestions and Vedic mantras to overcome obstacles.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Demo Report -->
+<section class="demo-section" id="demo-report">
+  <div class="demo-inner">
+    <div class="divider"></div>
+    <h2 class="section-title">View Demo Report</h2>
+    <p class="section-sub">See a sample report before you order</p>
+    <div class="demo-card">
+      <span class="icon-big">📋</span>
+      <h3>Sample Astrology Report</h3>
+      <p>Curious what your personalized report looks like? Click below to view a real sample demo report and understand the depth of analysis you will receive.</p>
+      <a class="btn-demo" href="YOUR_GOOGLE_DRIVE_LINK_HERE" target="_blank">
+        👁️ &nbsp;Open Demo Report
+      </a>
+      <p style="font-size:0.8rem; margin-top:18px; color:var(--muted);">Opens in Google Drive — no sign-in required</p>
+    </div>
+  </div>
+</section>
+
+<!-- Get Report CTA -->
+<section class="get-report" id="get-report">
+  <div class="divider"></div>
+  <h2 class="section-title" style="margin-bottom:8px;">Order Your Report</h2>
+  <p class="section-sub">Send your details on WhatsApp & receive your report within 24 hours</p>
+  <div class="cta-card">
+    <h2>Your Personalized Astrology Report</h2>
+    <p>Complete Kundali analysis, life predictions, and Vedic remedies — delivered to your WhatsApp.</p>
+    <div class="price-tag"><sup>₹</sup>599</div>
+    <br>
+    <a class="whatsapp-btn" id="waBtn" href="#" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.563 4.14 1.533 5.873L.065 23.89l6.19-1.442C7.875 23.423 9.9 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+      Get Report on WhatsApp — ₹599
+    </a>
+    <div class="trust-line">🔒 Secure · 100% Private · Expert Jyotishi</div>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section class="reviews">
+  <div class="reviews-inner">
+    <div class="divider"></div>
+    <h2 class="section-title">What Our Customers Say</h2>
+    <p class="section-sub">Real stories from real people across India</p>
+    <div class="reviews-grid">
+
+      <!-- English Reviews -->
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#C9A84C,#E8B84B);">P</div>
+          <div>
+            <div class="reviewer-name">Priya Sharma</div>
+            <div class="reviewer-city">Delhi, India</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text">I was very skeptical about astrology, but this report completely changed my perspective! The career predictions were accurate to the point — I got the job offer exactly when they predicted. The report is so detailed and well-explained. Highly recommend!</p>
+        <span class="lang-badge lang-en">English</span>
+      </div>
+
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#FF6B35,#FF8C5A);">R</div>
+          <div>
+            <div class="reviewer-name">Rahul Gupta</div>
+            <div class="reviewer-city">Mumbai, Maharashtra</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text">The best ₹599 I ever spent! My marriage was going through a rough phase and the report gave me exact remedies to follow. Within 2 months things improved drastically. The Jyotishi was extremely accurate about my personality and future plans.</p>
+        <span class="lang-badge lang-en">English</span>
+      </div>
+
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#7B5EA7,#9B7EC8);">A</div>
+          <div>
+            <div class="reviewer-name">Anjali Patel</div>
+            <div class="reviewer-city">Ahmedabad, Gujarat</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text">Got my report within 24 hours on WhatsApp. The health section was surprisingly accurate — it mentioned my stomach issues which I had never shared with anyone. The remedies suggested are very practical. Will definitely order again for my family!</p>
+        <span class="lang-badge lang-en">English</span>
+      </div>
+
+      <!-- Hindi Reviews -->
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#25D366,#128C7E);">S</div>
+          <div>
+            <div class="reviewer-name">Suresh Kumar</div>
+            <div class="reviewer-city">Lucknow, Uttar Pradesh</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text hindi">बहुत ही सटीक और विस्तृत रिपोर्ट मिली। मेरे जीवन के हर पहलू के बारे में बिल्कुल सही जानकारी दी गई। नौकरी के बारे में जो भविष्यवाणी की थी वो पूरी तरह सच निकली। पंडित जी को बहुत बहुत धन्यवाद! ₹599 में इतनी जानकारी — सच में बहुत कम कीमत है।</p>
+        <span class="lang-badge lang-hi">हिंदी</span>
+      </div>
+
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#E44D26,#F06529);">M</div>
+          <div>
+            <div class="reviewer-name">Meena Devi</div>
+            <div class="reviewer-city">Jaipur, Rajasthan</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text hindi">मैंने अपनी बेटी की शादी के लिए यह रिपोर्ट ली थी। इसमें जो विवाह का समय बताया गया वो बिल्कुल सही था। रिपोर्ट में दिए गए उपाय करने से बहुत फायदा हुआ। WhatsApp पर तुरंत रिपोर्ट मिली। पूरे परिवार के लिए सिफारिश करूंगी।</p>
+        <span class="lang-badge lang-hi">हिंदी</span>
+      </div>
+
+      <div class="review-card">
+        <div class="review-top">
+          <div class="avatar" style="background: linear-gradient(135deg,#667EEA,#764BA2);">V</div>
+          <div>
+            <div class="reviewer-name">Vijay Mishra</div>
+            <div class="reviewer-city">Varanasi, Uttar Pradesh</div>
+          </div>
+        </div>
+        <div class="stars">★★★★★</div>
+        <p class="review-text hindi">बहुत अच्छी सर्विस है। पंडित जी ने मेरी कुंडली का बहुत गहरा विश्लेषण किया। मेरे व्यवसाय में जो परेशानियां थीं उनके बारे में बताकर सही उपाय दिए। अब धंधा धीरे-धीरे बेहतर हो रहा है। सच में बहुत विश्वासयोग्य ज्योतिषी हैं।</p>
+        <span class="lang-badge lang-hi">हिंदी</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-logo">AstroVidya ✦</div>
+  <p>Vedic Astrology Consultations by Expert Pandits</p>
+  <p style="margin-top:8px;">📞 +91 97661 19136 &nbsp;|&nbsp; 🔮 Personal Reports within 24 Hours</p>
+  <p style="margin-top:14px; font-size:0.75rem; opacity:0.5;">© 2024 AstroVidya. All rights reserved.</p>
+</footer>
+
+<!-- Mobile Sticky Bottom Bar (visible only on small phones ≤480px) -->
+<div class="mobile-sticky-bar" id="mobileStickyBar">
+  <a class="msb-wa" id="msbWaBtn" href="#">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.563 4.14 1.533 5.873L.065 23.89l6.19-1.442C7.875 23.423 9.9 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+    Get Report ₹599
+  </a>
+  <a class="msb-demo" href="#demo-report">📄 Demo</a>
+</div>
+
+<!-- Floating WhatsApp -->
+<a class="float-wa" id="floatWa" href="#" target="_blank" title="WhatsApp us">
+  <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.136.563 4.14 1.533 5.873L.065 23.89l6.19-1.442C7.875 23.423 9.9 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>
+</a>
+
+<script>
+  const PHONE = '919766119136';
+  const MESSAGE = encodeURIComponent(
+    'Namaste 🙏\n\nMujhe apni Personal Astrology Report chahiye.\n\nMera naam: \nJanm tithi (Date of Birth): \nJanm samay (Time of Birth): \nJanm sthan (Place of Birth): \n\nReport ke liye ₹599 bhejne ke liye ready hoon. Please payment details share karein. 🌟'
+  );
+  const WA_URL = `https://wa.me/${PHONE}?text=${MESSAGE}`;
+
+  document.getElementById('waBtn').href = WA_URL;
+  document.getElementById('floatWa').href = WA_URL;
+  document.getElementById('msbWaBtn').href = WA_URL;
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.feature-card, .review-card, .demo-card, .cta-card').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
